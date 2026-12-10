@@ -1,0 +1,41 @@
+{
+	"name": "@tengen-agent/tengen-plugin-memory",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"check": "tsc --noEmit",
+		"test": "vitest run",
+		"dev": "tengen-plugin dev",
+		"pack": "tengen-plugin pack",
+		"validate": "tengen-plugin validate",
+		"docs": "tengen-plugin-cli docs",
+		"install:tengen": "vite build && tengen-plugin pack && tengen-plugin-cli add ."
+	},
+	"devDependencies": {
+		"@iconify-json/solar": "^1.2.0",
+		"@iconify/tailwind4": "^1.0.6",
+		"@tailwindcss/vite": "^4.1.12",
+		"@testing-library/react": "^16.3.0",
+		"@testing-library/user-event": "^14.6.1",
+		"@types/react": "^19.1.1",
+		"@types/react-dom": "^19.1.1",
+		"@tengen-agent/plugin-cli": "^0.1.0",
+		"@tengen-agent/plugin-sdk": "^0.1.0",
+		"@tengen-agent/plugin-vite": "^0.1.0",
+		"@tengen-agent/ui": "^0.1.0",
+		"jsdom": "^26.1.0",
+		"react": "19.1.1",
+		"react-dom": "19.1.1",
+		"tailwindcss": "^4.1.12",
+		"typescript": "^5.9.2",
+		"vite": "^7.1.7",
+		"vitest": "^3.2.6"
+	},
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/tengen-agent/tengen-plugin-memory.git"
+	}
+}
