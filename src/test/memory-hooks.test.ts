@@ -88,6 +88,50 @@ describe("session summary", () => {
         expect(entries[0].text).toContain("Migrated the billing table");
     });
 
+    it("saves a late summary exactly once after the session tracker has been drained", async () => {
+        vi.useFakeTimers();
+        try {
+            const tracker = new SessionTracker();
+            for (const { user, assistant } of exchanges) {
+                tracker.recordPrompt("s", user);
+                tracker.recordReply("s", assistant);
+            }
+            const d = deps("");
+            d.complete.mockImplementationOnce(() => new Promise((resolve) => {
+                setTimeout(() => resolve({ text: "- Updated the docs" }), 25_000);
+            }));
+            const pending = summarizeSession(d.ai, "/work/api", tracker.take("s"));
+            await vi.advanceTimersByTimeAsync(25_001);
+            expect(await pending).toBe(true);
+            const [date] = await d.services.daily.listDates();
+            expect(await d.services.daily.readDay(date)).toMatchObject([
+                { kind: "summary", cwd: "/work/api", text: expect.stringContaining("Updated the docs") },
+            ]);
+            expect(d.onError).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("reports a storage read failure without starting the model", async () => {
+        const storage = new FakeStorage();
+        const failure = new Error("storage unavailable");
+        vi.spyOn(storage, "readFile").mockRejectedValue(failure);
+        const d = deps("", new MemoryServices(storage));
+        expect(await summarizeSession(d.ai, "/work/api", exchanges)).toBe(false);
+        expect(d.onError).toHaveBeenCalledWith("Session summary was not saved", failure);
+        expect(d.complete).not.toHaveBeenCalled();
+    });
+
+    it("reports an unsaved summary with the underlying model error", async () => {
+        const d = deps("");
+        const failure = new Error("model unavailable");
+        d.complete.mockRejectedValueOnce(failure);
+        expect(await summarizeSession(d.ai, "/work/api", exchanges)).toBe(false);
+        expect(d.onError).toHaveBeenCalledWith("Session summary was not saved", failure);
+        expect(await d.services.daily.listDates()).toEqual([]);
+    });
+
     it("skips short sessions, a disabled setting, NONE and secrets", async () => {
         const d = deps("- Something");
         expect(await summarizeSession(d.ai, "/x", exchanges.slice(0, 1))).toBe(false);
