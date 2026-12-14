@@ -55,9 +55,9 @@ src/
 ## 开发
 
 ```bash
-npm install
-npm run check
-npm test
-npm run build
-npm run install:tengen    # 打包并安装到正在运行的 Tengen
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm run test
+pnpm run build
+pnpm run install:tengen    # 打包并安装到正在运行的 Tengen
 ```

@@ -12,6 +12,6 @@ export default defineConfig({
             hostUi: true,
         }),
     ],
-    esbuild: { jsx: "automatic", jsxImportSource: "react" },
+    oxc: { jsx: { runtime: "automatic", importSource: "react" } },
     test: { environment: "jsdom" },
 });
